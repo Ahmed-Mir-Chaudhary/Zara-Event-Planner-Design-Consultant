@@ -1,33 +1,50 @@
-
 import React from 'react';
 import { motion } from 'framer-motion';
 import { PRODUCTS } from '../constants';
 import { ShoppingBag, Star } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Product } from '../types';
 
-export const Products: React.FC = () => {
+interface ProductsProps {
+  preview?: boolean;
+}
+
+export const Products: React.FC<ProductsProps> = ({ preview = false }) => {
+  // If preview, show max 4 items
+  const displayProducts = preview ? PRODUCTS.slice(0, 4) : PRODUCTS;
+
+  // If preview, we don't handle clicks internally, just a visual grid
+  // If not preview, we might have interactions handled by parent (in ShopPage)
+  // For this component, let's keep it simple: Just render grid.
+
   return (
     <section id="products" className="py-24 bg-[#FAFAFA]">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
           >
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Art for Your Space</h2>
-            <p className="text-gray-400 font-light max-w-lg">Museum-quality prints and signature pieces curated to transform any environment into a gallery.</p>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">Art for Your Celebration</h2>
+            <p className="text-gray-400 font-light max-w-lg">Luxury décor rentals and statement pieces curated for unforgettable events.</p>
           </motion.div>
-          <motion.button 
-            whileHover={{ scale: 1.05 }}
-            className="flex items-center gap-2 text-[#D4AF37] font-bold text-[10px] uppercase tracking-[0.3em] group"
-          >
-            Visit Full Shop <ShoppingBag size={18} />
-          </motion.button>
+
+          {/* Only show this button if NOT in preview mode, or handle differently. Actually user wanted separate page. 
+              Let's hide it in preview because Home handles the button wrapper. 
+          */}
+          {!preview && (
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-2 text-[#D4AF37] font-bold text-[10px] uppercase tracking-[0.3em] group"
+            >
+              Visit Full Shop <ShoppingBag size={18} />
+            </motion.button>
+          )}
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {PRODUCTS.map((product, index) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          {displayProducts.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
@@ -51,24 +68,24 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
       className="group"
     >
       {/* Product Image Container */}
-      <div className="aspect-[4/5] overflow-hidden rounded-2xl bg-white mb-6 border border-gray-100 relative">
-        <img 
-          src={product.image} 
-          alt={product.name} 
-          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
+      <Link to="/shop" className="block aspect-[4/5] overflow-hidden rounded-2xl bg-white mb-6 border border-gray-100 relative">
+        <img
+          src={product.image}
+          alt={product.name}
+          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
-        
+
         {/* Minimalist Overlay for "Add to Cart" */}
         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-colors duration-500 flex items-center justify-center">
-          <motion.button 
+          <motion.div
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.9 }}
             className="opacity-0 group-hover:opacity-100 bg-white text-[#1A1A1A] px-6 py-3 rounded-full text-[10px] font-bold uppercase tracking-widest shadow-xl transition-all"
           >
             Quick Shop
-          </motion.button>
+          </motion.div>
         </div>
-      </div>
+      </Link>
 
       {/* Product Details - The requested Minimalist UI */}
       <div className="bg-white p-6 rounded-2xl border border-gray-100 relative shadow-sm hover:shadow-md transition-shadow">
@@ -81,7 +98,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, index }) => {
             <span className="text-sm font-semibold text-[#1A1A1A]">${product.price}</span>
           </div>
         </div>
-        
+
         <h3 className="text-lg font-display font-bold text-[#1A1A1A] mb-2 leading-tight">
           {product.name}
         </h3>

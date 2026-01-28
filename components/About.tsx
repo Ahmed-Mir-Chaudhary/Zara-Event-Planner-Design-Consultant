@@ -32,8 +32,8 @@ const AnimatedCounter = ({ value, suffix = "", label }: { value: number; suffix?
   }, [isInView, value]);
 
   return (
-    <motion.div 
-      ref={ref} 
+    <motion.div
+      ref={ref}
       className="text-center md:text-left"
       whileHover={{ y: -5 }}
     >
@@ -52,22 +52,22 @@ const AnimatedCounter = ({ value, suffix = "", label }: { value: number; suffix?
 const PI_DATA = [
   {
     title: "The Vision",
-    content: "Joe Albert Studios was founded on the belief that everyone has a story worth telling with cinematic excellence.",
+    content: "We believe every event deserves to feel cinematic, personal, and perfectly orchestrated.",
     icon: Eye
   },
   {
     title: "Excellence",
-    content: "Voted #1 studio in the region for corporate headshots and executive branding photography.",
+    content: "Recognized for producing luxury weddings and high-profile corporate events.",
     icon: Award
   },
   {
-    title: "Compassion",
-    content: "Dedicated to local community projects, capturing the human spirit through humanitarian lens work.",
+    title: "Community",
+    content: "Deeply involved in cultural celebrations and meaningful social gatherings.",
     icon: Heart
   },
   {
     title: "Global Reach",
-    content: "From Ohio to international assignments, we bring world-class quality to every shutter click.",
+    content: "Serving destination events with world-class design standards.",
     icon: Globe
   }
 ];
@@ -92,7 +92,7 @@ const BackgroundScene = () => {
 
 export const About: React.FC = () => {
   const containerRef = useRef(null);
-  
+
   // Explicitly typing variants to fix transition.ease number[] inference issue
   const textVariants: Variants = {
     hidden: { opacity: 0, y: 20 },
@@ -110,10 +110,10 @@ export const About: React.FC = () => {
   return (
     <section id="about" ref={containerRef} className="relative py-32 bg-white overflow-hidden">
       <BackgroundScene />
-      
+
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         <div className="grid lg:grid-cols-12 gap-16 items-start">
-          
+
           {/* Left Column: Image, Stats, and Location */}
           <div className="lg:col-span-5 space-y-10">
             <div className="relative">
@@ -123,20 +123,21 @@ export const About: React.FC = () => {
                 viewport={{ once: true }}
                 className="relative aspect-[3/4] rounded-[2rem] overflow-hidden shadow-2xl group"
               >
-                <img 
-                  src="https://images.unsplash.com/photo-1552058544-f2b08422138a?auto=format&fit=crop&q=80&w=1000" 
-                  alt="Joe Albert" 
+                <img
+                  src="/assets/hero-bg.png" // Using the abstract hero background as requested
+                  alt="Artistic Vision"
                   className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-80" />
                 <div className="absolute bottom-8 left-8">
-                  <p className="text-[#D4AF37] text-[10px] uppercase tracking-[0.4em] font-bold mb-2">Artistic Director</p>
-                  <h3 className="text-white text-3xl font-display font-bold">Joe Albert</h3>
+                  {/* <p className="text-[#D4AF37] text-[10px] uppercase tracking-[0.4em] font-bold mb-2">Artistic Director</p> */}
+                  <h3 className="text-white text-3xl font-display font-bold">Artistic Director</h3>
+                  {/* <p className="text-white/80 text-sm mt-1">Creative Lead</p> */}
                 </div>
               </motion.div>
 
               {/* Decorative Box at bottom right of image to bridge space */}
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, x: 20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
@@ -145,35 +146,35 @@ export const About: React.FC = () => {
               >
                 <div className="flex items-center gap-3">
                   <div className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full" />
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Established 2009</p>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-gray-500">Established 2014</p>
                 </div>
               </motion.div>
             </div>
 
             <div className="grid grid-cols-2 gap-8 pt-4">
-              <AnimatedCounter value={15} suffix="+" label="Years of Excellence" />
-              <AnimatedCounter value={2} suffix="k+" label="Portraits Delivered" />
+              <AnimatedCounter value={14} suffix="+" label="Years of Excellence" />
+              <AnimatedCounter value={800} suffix="+" label="Events Styled" />
             </div>
 
             {/* NEW LOCATION - MOVED HERE */}
             <div className="space-y-6 pt-8 border-t border-gray-100">
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="flex flex-col gap-8"
               >
                 <div className="space-y-2">
-                   <h3 className="text-xl font-display font-bold text-[#1A1A1A]">
-                    New <span className="text-[#D4AF37]">Location</span>
+                  <h3 className="text-xl font-display font-bold text-[#1A1A1A]">
+                    Main <span className="text-[#D4AF37]">Studio</span>
                   </h3>
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-[#FAFAFA] flex items-center justify-center text-[#D4AF37] shadow-sm">
                       <MapPin size={20} />
                     </div>
                     <div>
-                      <p className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold">Main Studio</p>
-                      <p className="text-sm font-semibold text-[#1A1A1A]">2307 Cleveland Ave NW. 44709</p>
+                      <p className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold">New York City</p>
+                      <p className="text-sm font-semibold text-[#1A1A1A]">NYC & Beyond</p>
                     </div>
                   </div>
                 </div>
@@ -193,23 +194,23 @@ export const About: React.FC = () => {
           {/* Right Column: Bio and Pillars */}
           <div className="lg:col-span-7 space-y-12">
             <div className="space-y-4">
-              <motion.span 
+              <motion.span
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 className="text-[#D4AF37] font-bold text-[10px] uppercase tracking-[0.5em] block"
               >
-                About Me
+                About Us
               </motion.span>
-              <motion.h2 
+              <motion.h2
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="text-5xl md:text-7xl font-display font-bold text-[#1A1A1A] leading-tight"
               >
-                Behind the <span className="text-[#D4AF37]">Images</span>
+                Behind the <span className="text-[#D4AF37]">Celebrations</span>
               </motion.h2>
-              <motion.p 
+              <motion.p
                 custom={1}
                 variants={textVariants}
                 initial="hidden"
@@ -217,12 +218,12 @@ export const About: React.FC = () => {
                 viewport={{ once: true }}
                 className="text-lg text-gray-700 font-light leading-relaxed max-w-2xl"
               >
-                I'm Joe, a dedicated and compassionate photographer with love for dogs. I enjoy using my skills and creativity to make a difference in the lives of others. I have a heart for service, especially for those facing challenges such as cancer, Down syndrome, military personnel and first responders.
+                We are a boutique luxury event decoration and planning studio driven by artistry, emotion, and flawless execution. Every space we transform is designed to reflect your story, your culture, and your vision.
               </motion.p>
             </div>
 
             <div className="space-y-6">
-               <motion.h3 
+              <motion.h3
                 custom={2}
                 variants={textVariants}
                 initial="hidden"
@@ -230,9 +231,9 @@ export const About: React.FC = () => {
                 viewport={{ once: true }}
                 className="text-2xl font-display font-bold text-[#1A1A1A]"
               >
-                Why Choose <span className="text-[#D4AF37]">Joe Albert?</span>
+                Why Choose <span className="text-[#D4AF37]">Our Studio?</span>
               </motion.h3>
-              <motion.p 
+              <motion.p
                 custom={3}
                 variants={textVariants}
                 initial="hidden"
@@ -240,7 +241,7 @@ export const About: React.FC = () => {
                 viewport={{ once: true }}
                 className="text-base text-gray-500 font-light leading-relaxed max-w-2xl"
               >
-                Experience the Art of Timeless Photography with Joe Albert Signature. With decades of expertise and a passion for storytelling, we go beyond capturing images—we create lasting impressions. From personalized service to stunning results, trust Joe to bring your vision to life with artistry and precision. Book your session today!
+                Experience event styling at the highest level. With years of expertise and an obsessive attention to detail, we go beyond decoration, we curate atmospheres. From intimate gatherings to grand weddings, our team works with precision and passion to craft immersive environments that feel effortless and unforgettable.
               </motion.p>
             </div>
 

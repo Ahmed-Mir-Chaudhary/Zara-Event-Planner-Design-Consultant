@@ -1,87 +1,105 @@
-
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Eye, X, ZoomIn, Camera, Aperture, Layers, ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import { PHOTOS } from '../constants';
 import { Photo } from '../types';
+import { Link } from 'react-router-dom';
 
-const categories = ['All', 'Headshots', 'Corporate', 'Studio', 'Location', 'Real Estate'] as const;
+const categories = ['All', 'Weddings', 'Corporate', 'Luxury Parties', 'Cultural Events', 'Private Celebrations', 'Destination Events'] as const;
 
-export const Portfolio: React.FC = () => {
+interface PortfolioProps {
+  preview?: boolean;
+}
+
+export const Portfolio: React.FC<PortfolioProps> = ({ preview = false }) => {
   const [activeCategory, setActiveCategory] = useState<typeof categories[number]>('All');
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
 
-  const filteredPhotos = activeCategory === 'All' 
-    ? PHOTOS 
-    : PHOTOS.filter(p => p.category === activeCategory);
-
-  const selectedPhoto = selectedIndex !== null ? filteredPhotos[selectedIndex] : null;
+  // If preview mode, just show 'All' and limited items
+  const filteredPhotos = useMemo(() => {
+    if (preview) {
+      return PHOTOS.slice(0, 8); // Show top 8 items on home
+    }
+    return activeCategory === 'All'
+      ? PHOTOS
+      : PHOTOS.filter(photo => photo.category === activeCategory);
+  }, [activeCategory, preview]);
 
   const handleNext = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (selectedIndex !== null) {
-      setSelectedIndex((selectedIndex + 1) % filteredPhotos.length);
+    if (selectedPhoto) {
+      const currentIndex = filteredPhotos.findIndex(p => p.id === selectedPhoto.id);
+      if (currentIndex !== -1) {
+        const nextIndex = (currentIndex + 1) % filteredPhotos.length;
+        setSelectedPhoto(filteredPhotos[nextIndex]);
+      }
     }
-  }, [selectedIndex, filteredPhotos.length]);
+  }, [selectedPhoto, filteredPhotos]);
 
   const handlePrev = useCallback((e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (selectedIndex !== null) {
-      setSelectedIndex((selectedIndex - 1 + filteredPhotos.length) % filteredPhotos.length);
+    if (selectedPhoto) {
+      const currentIndex = filteredPhotos.findIndex(p => p.id === selectedPhoto.id);
+      if (currentIndex !== -1) {
+        const prevIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+        setSelectedPhoto(filteredPhotos[prevIndex]);
+      }
     }
-  }, [selectedIndex, filteredPhotos.length]);
+  }, [selectedPhoto, filteredPhotos]);
 
   return (
-    <section id="portfolio" className="py-24 bg-white">
+    <section id="portfolio" className="py-10 bg-white">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="inline-block"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Curated Gallery</h2>
-            <div className="flex items-center justify-center gap-4">
-              <div className="h-px w-8 bg-[#D4AF37]" />
-              <p className="text-gray-400 font-light tracking-[0.4em] uppercase text-[10px]">Excellence in every frame</p>
-              <div className="h-px w-8 bg-[#D4AF37]" />
-            </div>
-          </motion.div>
-        </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="text-center mb-12"
+        >
+          {/* <h2 className="text-4xl md:text-5xl font-bold mb-4">Curated Events</h2>
+          <p className="text-gray-400 font-light tracking-[0.4em] uppercase text-[10px]">Excellence in every detail</p> */}
+        </motion.div>
 
-        {/* Filter Bar */}
-        <div className="flex flex-wrap justify-center gap-3 mb-16">
-          {categories.map((cat) => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold transition-all duration-500 border ${
-                activeCategory === cat 
-                  ? 'bg-[#1A1A1A] text-white border-[#1A1A1A] shadow-2xl scale-105' 
+        {!preview && (
+          <div className="flex flex-wrap justify-center gap-4 mb-12 md:max-w-4xl md:mx-auto">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`px-8 py-2.5 rounded-full text-[10px] uppercase tracking-widest font-bold transition-all duration-500 border ${activeCategory === cat
+                  ? 'bg-[#1A1A1A] text-white border-[#1A1A1A] shadow-2xl scale-105'
                   : 'bg-white text-gray-400 border-gray-100 hover:border-gray-300 hover:text-gray-600'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
+                  }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* Gallery Grid */}
-        <motion.div 
+        <motion.div
           layout
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8"
         >
           <AnimatePresence mode="popLayout">
             {filteredPhotos.map((photo, index) => (
-              <PhotoCard 
-                key={photo.id} 
-                photo={photo} 
-                onViewDetails={() => setSelectedIndex(index)} 
+              <PhotoCard
+                key={photo.id}
+                photo={photo}
+                onViewDetails={() => setSelectedPhoto(photo)}
               />
             ))}
           </AnimatePresence>
         </motion.div>
+
+        {preview && (
+          <div className="mt-8 flex justify-center">
+            <Link to="/gallery" className="px-10 py-4 bg-[#1A1A1A] text-white text-[10px] uppercase tracking-[0.2em] font-bold rounded-full hover:bg-[#D4AF37] hover:text-[#1A1A1A] transition-all shadow-lg">
+              See More
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Cinematic Detail Modal */}
@@ -93,11 +111,11 @@ export const Portfolio: React.FC = () => {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-8 overflow-hidden"
           >
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setSelectedIndex(null)}
+              onClick={() => setSelectedPhoto(null)}
               className="absolute inset-0 bg-black/98 backdrop-blur-2xl"
             />
 
@@ -120,7 +138,7 @@ export const Portfolio: React.FC = () => {
                 <ChevronRight size={32} />
               </motion.button>
             </div>
-            
+
             <motion.div
               key={selectedPhoto.id}
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
@@ -129,26 +147,26 @@ export const Portfolio: React.FC = () => {
               transition={{ type: "spring", damping: 30, stiffness: 200 }}
               className="relative max-w-7xl w-full bg-white rounded-[2.5rem] overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.5)] flex flex-col md:flex-row h-full max-h-[85vh] z-40"
             >
-              <button 
-                onClick={() => setSelectedIndex(null)}
+              <button
+                onClick={() => setSelectedPhoto(null)}
                 className="absolute top-8 right-8 z-50 w-12 h-12 bg-gray-50 hover:bg-[#D4AF37] hover:text-white rounded-full flex items-center justify-center text-gray-400 transition-all duration-300 shadow-sm"
               >
                 <X size={24} />
               </button>
 
               <div className="md:w-3/5 bg-gray-50 relative group overflow-hidden h-[45vh] md:h-full flex items-center justify-center">
-                <motion.img 
+                <motion.img
                   initial={{ scale: 1.15, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
                   transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-                  src={selectedPhoto.url} 
+                  src={selectedPhoto.url}
                   alt={selectedPhoto.title}
-                  className="w-full h-full object-contain p-4 md:p-8"
+                  className="w-full h-full object-cover"
                 />
-                
+
                 {/* Background "Bloom" Glow */}
-                <div className="absolute inset-0 -z-10 opacity-30 blur-[100px] pointer-events-none scale-150" 
-                     style={{ backgroundImage: `radial-gradient(circle, #D4AF37 0%, transparent 70%)` }} />
+                <div className="absolute inset-0 -z-10 opacity-30 blur-[100px] pointer-events-none scale-150"
+                  style={{ backgroundImage: `radial-gradient(circle, #D4AF37 0%, transparent 70%)` }} />
               </div>
 
               <div className="md:w-2/5 p-8 md:p-16 flex flex-col bg-white overflow-y-auto scrollbar-hide">
@@ -186,7 +204,7 @@ export const Portfolio: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-5">
                           <div className="w-11 h-11 rounded-2xl bg-gray-50 flex items-center justify-center text-[#D4AF37] border border-gray-100">
-                            <Layers size={18} />
+                            <Aperture size={18} />
                           </div>
                           <div>
                             <p className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold mb-0.5">Optics</p>
@@ -195,7 +213,7 @@ export const Portfolio: React.FC = () => {
                         </div>
                         <div className="flex items-center gap-5">
                           <div className="w-11 h-11 rounded-2xl bg-gray-50 flex items-center justify-center text-[#D4AF37] border border-gray-100">
-                            <Aperture size={18} />
+                            <Layers size={18} />
                           </div>
                           <div>
                             <p className="text-[9px] uppercase tracking-[0.2em] text-gray-400 font-bold mb-0.5">EXIF Data</p>
@@ -206,27 +224,12 @@ export const Portfolio: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="mt-auto flex flex-col sm:flex-row gap-4">
-                    <motion.button 
-                      whileHover={{ scale: 1.02, y: -2 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => {
-                        setSelectedIndex(null);
-                        document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                      className="flex-grow px-8 py-5 bg-[#1A1A1A] text-white text-[10px] uppercase tracking-[0.3em] font-bold rounded-2xl hover:bg-[#D4AF37] transition-all shadow-xl flex items-center justify-center gap-3"
-                    >
-                      Book a Session
-                      <ZoomIn size={16} />
-                    </motion.button>
-                    <motion.button 
-                      whileHover={{ scale: 1.02, backgroundColor: "#F9F9F9" }}
-                      whileTap={{ scale: 0.98 }}
-                      className="p-5 border border-gray-100 rounded-2xl text-gray-400 hover:text-[#1A1A1A] transition-all"
-                    >
-                      <Share2 size={20} />
-                    </motion.button>
-                  </div>
+                  <Link
+                    to={`/inquiry?look=${selectedPhoto.id}`}
+                    className="mt-auto w-full py-5 bg-[#1A1A1A] text-white rounded-2xl font-bold uppercase tracking-widest text-xs hover:bg-[#D4AF37] hover:text-white transition-all shadow-xl flex items-center justify-center gap-3"
+                  >
+                    Inquire About This Look <Share2 size={16} />
+                  </Link>
                 </motion.div>
               </div>
             </motion.div>
@@ -242,73 +245,46 @@ interface PhotoCardProps {
   onViewDetails: () => void;
 }
 
-const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onViewDetails }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
+const PhotoCard: React.FC<PhotoCardProps> = ({ photo, onViewDetails }) => (
+  <motion.div
+    layout
+    initial={{ opacity: 0, scale: 0.9 }}
+    animate={{ opacity: 1, scale: 1 }}
+    exit={{ opacity: 0, scale: 0.9 }}
+    transition={{ duration: 0.5 }}
+    className="group relative cursor-pointer"
+    onClick={onViewDetails}
+  >
+    <div className="aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-md relative">
+      <img
+        src={photo.url}
+        alt={photo.title}
+        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+      />
 
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.98 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className="group relative cursor-pointer perspective-1000 h-full"
-      onClick={onViewDetails}
-    >
-      <motion.div
-        whileHover={{ rotateY: 5, rotateX: -3, scale: 1.02, z: 20 }}
-        className="relative overflow-hidden rounded-[1.5rem] shadow-lg aspect-[3/4] transition-all duration-700 bg-gray-100 ring-1 ring-black/5"
-      >
-        {!isLoaded && (
-          <div className="absolute inset-0 bg-gray-50 flex items-center justify-center">
-            <div className="w-10 h-10 border-[3px] border-[#D4AF37]/10 border-t-[#D4AF37] rounded-full animate-spin" />
-          </div>
-        )}
-
-        <img 
-          src={photo.url} 
-          alt={photo.title}
-          loading="lazy"
-          onLoad={() => setIsLoaded(true)}
-          className={`w-full h-full object-cover transition-all duration-1000 ${
-            isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-110'
-          } group-hover:scale-105 filter group-hover:brightness-90`}
-        />
-
-        {/* Enhanced Interactive Overlay */}
-        <div className={`absolute inset-0 bg-gradient-to-t from-black/95 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-500 flex flex-col justify-end p-8 ${isLoaded ? 'flex' : 'hidden'}`}>
-          <div className="transform translate-y-10 group-hover:translate-y-0 transition-all duration-700 cubic-bezier(0.16, 1, 0.3, 1)">
-            <motion.span 
-              className="text-[#D4AF37] text-[8px] font-bold uppercase tracking-[0.5em] mb-3 block"
-            >
-              {photo.category}
-            </motion.span>
-            <h3 className="text-white text-xl font-display font-medium mb-8 leading-tight">{photo.title}</h3>
-            
-            <motion.button
-              whileHover={{ scale: 1.05, backgroundColor: "#D4AF37", borderColor: "#D4AF37", color: "white" }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-3 bg-white/10 backdrop-blur-xl text-white border border-white/20 px-6 py-3.5 rounded-2xl text-[10px] uppercase tracking-[0.2em] font-bold transition-all w-full justify-center"
-            >
-              <ZoomIn size={14} className="group-hover:rotate-12 transition-transform" />
-              View Details
-            </motion.button>
-          </div>
+      {/* Top right eye icon */}
+      <div className="absolute top-4 right-4 z-20">
+        <div className="w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+          <Eye size={18} />
         </div>
+      </div>
 
-        {/* Quick Actions (Top Right) */}
-        <div className="absolute top-6 right-6 flex flex-col gap-3 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-x-4 group-hover:translate-x-0">
-          <motion.button
-            whileHover={{ scale: 1.1, backgroundColor: "#D4AF37" }}
-            className="bg-white/10 backdrop-blur-md border border-white/20 p-3 rounded-full text-white shadow-xl"
-          >
-            <Eye size={18} />
-          </motion.button>
-        </div>
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-60 group-hover:opacity-80 transition-opacity duration-300" />
 
-        {/* Frame Highlight */}
-        <div className="absolute inset-0 pointer-events-none ring-1 ring-inset ring-white/10 rounded-[1.5rem] opacity-0 group-hover:opacity-100 transition-opacity"></div>
-      </motion.div>
-    </motion.div>
-  );
-};
+      {/* Content Overlay */}
+      <div className="absolute bottom-0 left-0 right-0 p-8 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+        <p className="text-[#D4AF37] font-bold text-[10px] uppercase tracking-[0.3em] mb-2 translate-y-2 opacity-0 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 delay-100">
+          {photo.category}
+        </p>
+        <h3 className="text-2xl font-display font-medium text-white mb-6 leading-tight">
+          {photo.title}
+        </h3>
+
+        <button className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-white/50 group-hover:text-white transition-colors border border-white/20 px-6 py-3 rounded-full bg-white/5 backdrop-blur-sm group-hover:bg-white/10 hover:!bg-white hover:!text-black">
+          <ZoomIn size={14} /> View Details
+        </button>
+      </div>
+    </div>
+  </motion.div>
+);

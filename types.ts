@@ -8,7 +8,7 @@ export interface PhotoMetadata {
 export interface Photo {
   id: string;
   url: string;
-  category: 'Headshots' | 'Corporate' | 'Studio' | 'Location' | 'Real Estate';
+  category: string;
   title: string;
   description?: string;
   metadata?: PhotoMetadata;
